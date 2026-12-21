@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>工程队管理</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header><h1>工程队管理</h1><a class="btn" href="/">回到游戏</a></header>
+<main>
+  <section><h2>完成情况</h2><div id="today"></div></section>
+  <section><div class="head"><h2>每天的项目</h2><button class="btn main" id="add">增加项目</button></div><div id="new"></div><div id="tasks"></div></section>
+  <section><h2>最近 28 天</h2><div id="cal"></div><div id="detail" class="note">点某一天，看当天做了什么</div></section>
+  <section><h2>设置</h2><form id="settings">
+    <label>小朋友的名字<input name="name" maxlength="12" autocomplete="off"></label>
+    <label>几点以后算晚上<select name="split"></select></label>
+    <label>音量<select name="volume"><option value="0">静音</option><option value="1">轻</option><option value="2">正常</option></select></label>
+    <label>语音提示<select name="voice"><option value="1">开</option><option value="0">关</option></select></label></form></section>
+  <section><h2>家里人怎么打开</h2><div id="urls"></div></section>
+</main>
+<div id="toast" role="status"></div>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -103,7 +103,7 @@ const SCENES = {
   build: { c: '#E6D39A', bg: '#CFE6EE', ready: '选一台来盖房子', praise: '房子盖好啦！', after: '', icon: ic(`<path d="M18 38V72H82V38" fill="#F3DDBB" ${S0}/><path d="M8 40L50 8L92 40Z" fill="${RD}" ${S0}/><path d="M42 72V50H58V72" fill="${BL}" ${S0}/>`) },
 };
 const iconOf = t => t.icon ? `<span class="emo">${esc(t.icon)}</span>` : SCENES[t.scene].icon;
-const ownedCycle = i => S.owned?.[i] ?? -1; // <0 表示还没有；车库内容由电脑统一记
+const ownedCycle = i => S.owned?.[i] ?? -1; // <0 表示还没有；有哪些车由电脑统一记
 const fmt = s => s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? s % 60 + '秒' : '钟'}` : s + '秒';
 
 function go(fn, ...a) { if (leave) leave(); leave = null; fn(...a) }
@@ -130,13 +130,13 @@ function home() {
       <p>${all ? (period === 'am' ? '早班完成，出发去玩！' : '今天收工啦，晚安！') : fresh ? `今天造好了${v.name}！再完成就能改装` : c.have ? `${v.name}还差 ${3 - c.have} 个零件` : `下一台：${v.name}`}</p>
       <div class="slots">${[0, 1, 2].map(n => `<i class="${n < c.have ? 'on' : ''}"></i>`).join('')}</div></div>
     <div class="jobs">${list.map(s => { const ok = slotDone(s, period), h = s.map(id => card(id, ok)); return s.length > 1 ? `<div class="duo" style="--n:${s.length}">${h.join('<em>或</em>')}</div>` : h[0] }).join('') || '<p>这一班没有任务</p>'}</div>
-    <div class="foot"><button class="btn" id="garage">我的车库 ${S.cars} 台</button>${S.tickets > 0 ? `<button class="btn go" id="gift">领一台车${S.tickets > 1 ? ' ' + S.tickets : ''}</button>` : ''}${canMod() ? `<button class="btn go" id="mod">去改装 ${S.free} 次</button>` : ''}</div></div>`;
+    <div class="foot"><button class="btn" id="garage">我的基地 ${S.cars} 台</button>${S.tickets > 0 ? `<button class="btn go" id="gift">领一台车${S.tickets > 1 ? ' ' + S.tickets : ''}</button>` : ''}${canMod() ? `<button class="btn go" id="mod">去改装 ${S.free} 次</button>` : ''}</div></div>`;
   if ($('#mod')) $('#mod').onclick = () => { wakeAudio(); pop(); go(shop) };
   if ($('#gift')) $('#gift').onclick = () => { wakeAudio(); pop(); go(giftPick) };
   $('.lift').onclick = () => poke($('.lift .vehicle'), c.i);
   app.querySelectorAll('.shift button').forEach(b => b.onclick = () => { wakeAudio(); pop(); period = b.dataset.p; go(home) });
   app.querySelectorAll('.job').forEach(b => b.onclick = () => { wakeAudio(); pop(); go(choose, b.dataset.t, period) });
-  $('#garage').onclick = () => { wakeAudio(); pop(); go(garage) };
+  $('#garage').onclick = () => { wakeAudio(); pop(); go(park, S.lastBuild && S.carToday ? zoneOf(S.lastBuild.i) : 'lot') };
   hold($('#gate'), () => location.href = '/admin');
   let live = true;
   const refresh = () => { if (!document.hidden) sync().catch(() => { }).then(() => { if (!live) return; if (S.ver !== ver0 && ver0) return location.reload(); if (snap() !== seen) go(home) }) };
@@ -155,28 +155,22 @@ function choose(id, per) {
   app.querySelectorAll('.car').forEach(b => b.onclick = () => { wakeAudio(); task.scene === 'sleep' ? pop() : honk(+b.dataset.i); go(play, task, per, +b.dataset.i) });
 }
 
-/* ---------- 车库 ---------- */
-function garage() {
-  app.innerHTML = `<div class="screen yard"><div class="bar"><button class="btn" id="back">回工地</button><h1>我的车库</h1></div>
-    <p class="tip">${!S.cars ? '攒够 3 个零件，就能造好第一台车' : '点一点，它会动哦'}</p>
-    <div class="grid">${VEHICLES.map((v, i) => { const c = ownedCycle(i); return `<button class="car ${c < 0 ? 'locked' : ''}" data-i="${i}">${drawVehicle(i, { have: c < 0 ? 0 : 3, cycle: Math.max(0, c) })}${v.name}</button>` }).join('')}</div></div>`;
-  $('#back').onclick = () => go(home);
-  app.querySelectorAll('.car').forEach(b => b.onclick = () => { const i = +b.dataset.i; wakeAudio(); if (ownedCycle(i) < 0) return say(`${VEHICLES[i].name}还没有，继续收集零件吧`); poke($('.vehicle', b), i); say(VEHICLES[i].name) });
-}
+/* 停车场、飞机场、水面在 park.js */
 
 /* ---------- 改装车间：先选一台造好的车，再从 3 个改装件里挑 1 个 ---------- */
 function shop(car) {
   const own = VEHICLES.map((v, i) => i).filter(i => ownedCycle(i) >= 0), cyc = i => Math.max(0, ownedCycle(i));
   if (!canMod() || !own.length) return home();
-  if (car === undefined && own.length === 1) car = own[0];
-  const picking = car === undefined, list = picking ? [] : offers(car), tip = picking ? '选一台来改装' : `给${VEHICLES[car].name}挑一个改装件`;
+  const zones = Object.keys(ZONES).filter(z => decorLeft(z).length);
+  if (car === undefined && own.length === 1 && !zones.length) car = own[0];
+  const picking = car === undefined, list = picking ? [] : offers(car), tip = picking ? '选一台车来改装，或者装饰场地' : `给${VEHICLES[car].name}挑一个改装件`;
   app.innerHTML = `<div class="screen yard"><div class="bar"><button class="btn" id="back">回工地</button>${!picking && own.length > 1 ? '<button class="btn" id="other">换一台车</button>' : ''}</div><p class="tip">${tip}</p>
-    <div class="grid pickcars ${(picking ? own : list).length < 6 ? 'few' : ''} ${picking ? '' : 'mods'}">${picking ? own.map(i => `<button class="car" data-i="${i}">${drawVehicle(i, { cycle: cyc(i), cls: 'still' })}${VEHICLES[i].name}</button>`).join('')
+    <div class="grid pickcars ${(picking ? own : list).length < 6 ? 'few' : ''} ${picking ? '' : 'mods'}">${picking ? zones.map(z => `<button class="car" data-z="${z}">${decorPreview(decorLeft(z)[0])}装饰${ZONES[z].name}</button>`).join('') + own.map(i => `<button class="car" data-i="${i}">${drawVehicle(i, { cycle: cyc(i), cls: 'still' })}${VEHICLES[i].name}</button>`).join('')
       : list.map((o, n) => `<button class="car" data-n="${n}">${drawVehicle(car, { cycle: cyc(car), cls: 'still', fit: { ...FIT[car], [o.slot]: o.item } })}${MODS[o.slot][o.item][0]}</button>`).join('')}</div></div>`;
   say(tip); let busy = false;
   $('#back').onclick = () => go(home); if ($('#other')) $('#other').onclick = () => { pop(); go(shop) };
   app.querySelectorAll('.car').forEach(b => b.onclick = async () => {
-    wakeAudio(); pop(); if (picking) return go(shop, +b.dataset.i); if (busy) return; busy = true;
+    wakeAudio(); pop(); if (b.dataset.z) return go(decorPick, b.dataset.z); if (picking) return go(shop, +b.dataset.i); if (busy) return; busy = true;
     const o = list[b.dataset.n], here = $('.screen');
     try { await api('mod', { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), car, ...o }) }
     catch (e) { busy = false; if (here.isConnected) { if (e.refused) { await sync().catch(() => { }); go(home) } toast(e.refused ? '改装机会已经用掉了' : '没连上电脑，改装机会先留着') } return }
@@ -489,7 +483,7 @@ function reward(task, r) {
   if (r?.got === 'mod' && task.scene !== 'sleep') return rewardMod(task);
   const mod = r?.got === 'mod', got = r?.got === 'part';
   const J = SCENES[task.scene], c = got ? { i: r.car, cycle: r.cycle, have: r.have - 1 } : mod && S.lastBuild ? { ...S.lastBuild, have: 3 } : S.next, v = VEHICLES[c.i], have = got ? r.have : c.have, full = have === 3;
-  const text = !got ? '加班也很棒，工程队谢谢你' : full ? `${v.name}造好啦，开进车库！` : `装上了${v.name}的${v.parts[c.have]}`;
+  const text = !got ? '加班也很棒，工程队谢谢你' : full ? `${v.name}造好啦，${ZONES[zoneOf(c.i)].into}！` : `装上了${v.name}的${v.parts[c.have]}`;
   if (task.scene === 'sleep') { // 睡觉前不放烟花：暗画面，十几秒后全黑，点一下回首页
     app.innerHTML = `<div class="screen prize dusk"><h1>${J.praise}</h1><div class="show">${drawVehicle(c.i, { have, cycle: c.cycle, cls: 'still' })}</div><p>${mod ? '明天早上可以改装一次' : got ? text : '车子都睡着了'}</p></div>`;
     [392, 330, 262].forEach((f, n) => note(f, { d: 1.4, v: .12, at: n * .5 })); say(J.praise + '，做个好梦');
@@ -524,7 +518,7 @@ function giftPick(task) {
   });
 }
 function giftDone(i, task) {
-  const v = VEHICLES[i], after = task && SCENES[task.scene].after, text = `${v.name}开进车库啦！`;
+  const v = VEHICLES[i], after = task && SCENES[task.scene].after, text = `${v.name}${ZONES[zoneOf(i)].into}啦！`;
   app.innerHTML = `<div class="screen prize"><h1>${text}</h1><div class="show">${drawVehicle(i, { cycle: Math.max(0, ownedCycle(i)), cls: 'off run' })}</div>${after ? `<p>${after}</p>` : ''}<div class="foot">${S.tickets > 0 ? '<button class="btn" id="more">再领一台</button>' : ''}<button class="btn go" id="ok">回工地</button></div></div>`;
   confetti(); fanfare(); say([text, after].filter(Boolean).join('。'));
   $('#ok').onclick = () => { pop(); go(home) }; if ($('#more')) $('#more').onclick = () => { pop(); go(giftPick) };

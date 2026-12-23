@@ -1,4 +1,4 @@
-// 22 台车，每台由 3 个零件组成：base(底盘) body(车身) tool(装备)。画布 200x140，车头朝右。gift: 收集到才能选，其余一开始就能选。
+// 24 台车，每台由 3 个零件组成：base(底盘) body(车身) tool(装备)。画布 200x140，车头朝右。gift: 收集到才能选，其余一开始就能选。
 const K = '#2B3A4E', GL = '#C4E6F3', W = '#FFF9EC', GY = '#9AA7B4';
 const S0 = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const R = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${S0}/>`;
@@ -7,7 +7,7 @@ const wheel = (x, y, r) => `<g class="wheel"><circle cx="${x}" cy="${y}" r="${r}
 const beam = (pts, w, f) => `<polyline points="${pts}" fill="none" stroke="${K}" stroke-width="${w + 6}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const track = (x, w) => `<rect x="${x}" y="98" width="${w}" height="32" rx="16" fill="${K}"/><rect x="${x + 6}" y="104" width="${w - 12}" height="20" rx="10" fill="${GY}"/>` +
   [0, 1, 2, 3].map(i => wheel(x + 17 + i * (w - 34) / 3, 114, 9)).join('');
-const Y = '#F6B82C', RD = '#E2553F', BL = '#3F8FCB', GN = '#4FA67A', OR = '#EF7F3A';
+const Y = '#F6B82C', RD = '#E2553F', BL = '#3F8FCB', GN = '#4FA67A', OR = '#EF7F3A', LM = '#8CC63F', LM2 = '#6A9E2A', PK = '#2E9C8F', PK2 = '#227A70';
 
 const VEHICLES = [
   { id: 'excavator', name: '挖掘机', parts: ['履带', '驾驶室', '大铲斗'], honk: [196, 247], anim: ['dig', 105, 82],
@@ -29,7 +29,7 @@ const VEHICLES = [
   { id: 'mixer', name: '搅拌车', parts: ['大轮子', '车头', '搅拌罐'], honk: [175, 220], anim: ['wob', 78, 66],
     base: R(14, 94, 170, 11, 4, K) + wheel(42, 112, 18) + wheel(82, 112, 18) + wheel(156, 112, 18),
     body: P('M134 94V50Q134 44 140 44H162Q168 44 170 50L178 72Q184 74 184 80V94Z', GN) + P('M144 53H160L167 72H144Z', GL) + R(24, 82, 18, 12, 2, GN),
-    tool: P('M18 34L34 28Q84 18 112 44Q130 60 122 78Q112 92 86 90Q46 84 26 56Z', W) + `<path d="M52 25Q70 50 58 78M86 28Q108 56 92 90" stroke="${OR}" stroke-width="9" fill="none"/>` + P('M18 34L34 28Q84 18 112 44Q130 60 122 78Q112 92 86 90Q46 84 26 56Z', 'none') },
+    tool: P('M18 34L34 28Q84 18 112 44Q130 60 122 78Q112 92 86 90Q46 84 26 56Z', W) + `<clipPath id="@@"><path d="M18 34L34 28Q84 18 112 44Q130 60 122 78Q112 92 86 90Q46 84 26 56Z"/></clipPath><g clip-path="url(#@@)"><g class="churn">${[-50, -16, 18, 52, 86].map(x => `<path d="M${x} 20Q${x + 20} 50 ${x + 8} 92" stroke="${OR}" stroke-width="9" fill="none"/>`).join('')}</g></g>` + P('M18 34L34 28Q84 18 112 44Q130 60 122 78Q112 92 86 90Q46 84 26 56Z', 'none') },
   { id: 'heli', name: '直升机', air: 1, parts: ['起落架', '机身', '大旋翼'], honk: [294, 349], anim: ['wob', 122, 40],
     base: `<path d="M98 98L92 118M140 98L146 118" ${S0}/>` + `<path d="M70 121H162Q172 121 174 112" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`,
     body: P('M12 46L26 44L34 62L86 64Q98 46 126 46Q168 48 174 80Q174 102 144 102H104Q84 102 76 80L26 72Z', BL) + P('M130 54Q160 56 166 80H130Z', GL) + `<circle cx="104" cy="78" r="9" fill="${W}" ${S0}/>`,
@@ -37,14 +37,14 @@ const VEHICLES = [
   { id: 'roller', name: '压路机', parts: ['后轮', '驾驶室', '大滚筒'], honk: [139, 175], anim: ['shake', 150, 100],
     base: R(40, 88, 76, 12, 4, K) + wheel(52, 104, 26),
     body: P('M30 78V62Q30 56 36 56H70V90H62Q52 70 30 78Z', Y) + P('M68 92V60H112Q120 60 120 68V92Z', '#E09A1C') + `<path d="M72 58V30M112 58V30" ${S0}/>` + R(62, 22, 62, 10, 4, Y),
-    tool: beam('112,84 148,84 148,100', 7, Y) + `<g class="wheel"><circle cx="150" cy="102" r="28" fill="${GY}" ${S0}/><circle cx="150" cy="102" r="17" fill="${W}" ${S0}/><path d="M150 88V116M136 102H164" stroke="${GY}" stroke-width="4"/></g>` },
+    tool: beam('112,84 148,84 148,100', 7, Y) + `<g class="wheel drum"><circle cx="150" cy="102" r="28" fill="${GY}" ${S0}/><path d="M150 76V128M124 102H176M132 84L168 120M168 84L132 120" stroke="#7D8A97" stroke-width="3"/><circle cx="150" cy="102" r="15" fill="${Y}" ${S0}/><path d="M150 90V114M138 102H162" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>` },
   { id: 'crane', name: '吊车', parts: ['大轮子', '驾驶室', '长吊臂'], honk: [156, 196], anim: ['lift', 70, 66],
     base: R(12, 90, 174, 14, 4, OR) + wheel(38, 112, 18) + wheel(78, 112, 18) + wheel(156, 112, 18),
     body: P('M138 90V58Q138 52 144 52H166Q172 52 174 58L184 76V90Z', OR) + P('M147 60H164L172 76H147Z', GL) + R(48, 62, 46, 28, 5, Y),
-    tool: beam('68,70 166,18', 10, Y) + `<path d="M88 52L96 62M106 42L114 52M124 33L132 43M142 23L150 33" stroke="${K}" stroke-width="3"/><path d="M168 18V40" ${S0}/><path d="M168 40Q178 46 170 52Q162 54 161 47" fill="none" stroke="${RD}" stroke-width="5" stroke-linecap="round"/>` },
+    tool: beam('68,70 166,18', 10, Y) + `<path d="M88 52L96 62M106 42L114 52M124 33L132 43M142 23L150 33" stroke="${K}" stroke-width="3"/><g class="sway" style="transform-origin:168px 18px"><path d="M168 18V40" ${S0}/><path d="M168 40Q178 46 170 52Q162 54 161 47" fill="none" stroke="${RD}" stroke-width="5" stroke-linecap="round"/></g>` },
   { id: 'fire', name: '消防车', parts: ['大轮子', '红车身', '云梯'], honk: [392, 523], anim: ['lift', 34, 42],
     base: R(14, 94, 170, 10, 4, K) + wheel(48, 112, 18) + wheel(150, 112, 18),
-    body: P('M12 94V58Q12 52 18 52H124V94Z', RD) + P('M120 94V50Q120 44 126 44H164Q171 44 174 52L184 74V94Z', RD) + P('M132 53H162L171 73H132Z', GL) + R(28, 62, 24, 20, 3, W) + R(60, 62, 24, 20, 3, W) + R(92, 62, 20, 20, 3, W) + R(136, 35, 18, 9, 4, BL),
+    body: P('M12 94V58Q12 52 18 52H124V94Z', RD) + P('M120 94V50Q120 44 126 44H164Q171 44 174 52L184 74V94Z', RD) + P('M132 53H162L171 73H132Z', GL) + R(28, 62, 24, 20, 3, W) + R(60, 62, 24, 20, 3, W) + R(92, 62, 20, 20, 3, W) + `<g class="blink">${R(136, 35, 18, 9, 4, BL)}</g>`,
     tool: beam('24,44 120,24', 3, GY) + beam('24,32 120,12', 3, GY) + `<path d="M40 30L42 40M60 26L62 36M80 22L82 32M100 18L102 28" stroke="${K}" stroke-width="4"/>` },
   { id: 'race', name: '赛车', parts: ['赛车轮', '车身', '尾翼'], honk: [440, 587], anim: ['shake', 30, 80],
     base: R(30, 102, 140, 10, 5, K) + wheel(50, 110, 20) + wheel(150, 110, 20),
@@ -65,11 +65,11 @@ const VEHICLES = [
   { id: 'police', name: '警车', parts: ['车轮', '车身', '警灯'], honk: [440, 349], anim: ['shake', 104, 40],
     base: R(20, 98, 164, 10, 5, K) + wheel(54, 112, 18) + wheel(148, 112, 18),
     body: P('M12 100V74Q12 66 24 66H46L66 42Q70 38 78 38H118Q126 38 132 44L152 66H174Q188 68 190 84V100Z', W) + P('M13 76H190L190 90H12Z', BL) + P('M58 65L74 47H96V65Z', GL) + P('M104 65V47H120L140 65Z', GL) + `<path d="M100 66V99" ${S0}/><circle cx="184" cy="73" r="4" fill="${Y}"/>`,
-    tool: R(82, 30, 18, 9, 4, RD) + R(100, 30, 18, 9, 4, BL) + `<path d="M76 73L80 81L89 82L82 88L84 96L76 92L68 96L70 88L63 82L72 81Z" fill="${Y}" ${S0}/>` },
+    tool: `<g class="blink">${R(82, 30, 18, 9, 4, RD)}</g><g class="blink b">${R(100, 30, 18, 9, 4, BL)}</g>` + `<path d="M76 73L80 81L89 82L82 88L84 96L76 92L68 96L70 88L63 82L72 81Z" fill="${Y}" ${S0}/>` },
   { id: 'train', name: '小火车', gift: 1, parts: ['车轮', '车身', '烟囱'], honk: [294, 370], anim: ['shake', 140, 40],
     base: R(14, 92, 164, 12, 4, K) + P('M174 94H180L196 124H172Z', RD) + wheel(40, 108, 22) + wheel(90, 108, 22) + wheel(130, 115, 15) + wheel(162, 115, 15) + `<path d="M40 108H90" stroke="${GY}" stroke-width="6" stroke-linecap="round"/>`,
     body: P('M78 52H164Q178 52 178 72T164 92H78Z', GN) + `<path d="M108 52V92M140 52V92" stroke="${Y}" stroke-width="6"/>` + P('M18 92V34H78V92Z', RD) + P('M30 44H66V66H30Z', GL) + P('M10 24H86L80 36H16Z', K),
-    tool: P('M144 52L140 22H168L164 52Z', K) + R(136, 16, 36, 9, 4, Y) + P('M100 52Q100 38 112 38T124 52Z', Y) + `<circle cx="150" cy="4" r="8" fill="#fff" ${S0}/><circle cx="134" cy="-6" r="6" fill="#fff" ${S0}/>` },
+    tool: P('M144 52L140 22H168L164 52Z', K) + R(136, 16, 36, 9, 4, Y) + P('M100 52Q100 38 112 38T124 52Z', Y) + `<circle class="puff" cx="150" cy="4" r="8" fill="#fff" ${S0}/><circle class="puff b" cx="146" cy="2" r="7" fill="#fff" ${S0}/>` },
   { id: 'rocket', name: '火箭', gift: 1, air: 1, parts: ['尾翼', '箭身', '火箭头'], honk: [262, 523], anim: ['wob', 100, 80],
     base: P('M60 54L28 22H14L26 62Z', RD) + P('M60 94L28 126H14L26 86Z', RD) + R(14, 60, 20, 28, 4, K) + `<g class="rotor"><path d="M12 62L-14 74L12 86Z" fill="${Y}" ${S0}/></g>`,
     body: P('M30 50H140V98H30Q24 74 30 50Z', W) + `<circle cx="104" cy="74" r="14" fill="${GL}" ${S0}/><circle cx="66" cy="74" r="10" fill="${GL}" ${S0}/><path d="M42 51V97" stroke="${BL}" stroke-width="8"/>`,
@@ -79,28 +79,39 @@ const VEHICLES = [
     base: `<path d="M80 94L68 120M120 94L132 120M56 120H80M120 120H144" ${S0} style="stroke-width:5"/><path d="M100 96V102" ${S0}/><circle cx="100" cy="109" r="10" fill="${K}"/><circle cx="103" cy="107" r="4" fill="${GL}"/>`,
     body: beam('26,48 76,74', 6, GY) + beam('174,48 124,74', 6, GY) + R(66, 62, 68, 34, 14, OR) + R(80, 70, 40, 12, 6, GL),
     tool: R(16, 40, 20, 10, 3, K) + R(164, 40, 20, 10, 3, K) + `<g class="rotor"><rect x="-6" y="31" width="64" height="7" rx="3.5" fill="${GY}" ${S0}/></g><g class="rotor"><rect x="142" y="31" width="64" height="7" rx="3.5" fill="${GY}" ${S0}/></g>` },
-  { id: 'sailboat', name: '帆船', parts: ['海浪', '船身', '船帆'], honk: [262, 330], anim: ['wob', 100, 90],
+  { id: 'sailboat', name: '帆船', sea: 1, parts: ['海浪', '船身', '船帆'], honk: [262, 330], anim: ['wob', 100, 90],
     base: P('M-4 112Q22 102 48 112T100 112T152 112T204 112V134H-4Z', '#8ECBE6'),
     body: P('M22 92H184L162 120H44Z', RD) + `<path d="M32 102H176" stroke="${W}" stroke-width="5"/>`,
     tool: beam('104,92 104,14', 4, '#8A6238') + P('M110 18Q152 48 158 86H110Z', W) + P('M98 24L54 86H98Z', Y) + P('M104 14L124 18L104 24Z', RD) },
-  { id: 'speedboat', name: '快艇', parts: ['浪花', '船身', '发动机'], honk: [440, 523], anim: ['shake', 30, 90],
+  { id: 'speedboat', name: '快艇', sea: 1, parts: ['浪花', '船身', '发动机'], honk: [440, 523], anim: ['shake', 30, 90],
     base: P('M-4 114Q22 104 48 114T100 114T152 114T204 114V134H-4Z', '#8ECBE6') + `<path d="M48 110Q34 92 16 96M70 112Q62 98 48 92" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
     body: P('M104 84L122 62H134L128 84Z', GL) + P('M30 84H150Q186 86 196 96L176 118H46Q32 106 30 84Z', Y) + `<path d="M38 100H184" stroke="${RD}" stroke-width="6"/>` + R(68, 72, 28, 12, 4, BL),
     tool: R(10, 62, 30, 10, 4, GY) + R(14, 70, 22, 30, 5, K) + `<path d="M25 100V120" stroke="${K}" stroke-width="5" stroke-linecap="round"/>` },
-  { id: 'ship', name: '大轮船', parts: ['海浪', '船身', '烟囱'], honk: [131, 165], anim: ['shake', 110, 30],
+  { id: 'ship', name: '大轮船', sea: 1, parts: ['海浪', '船身', '烟囱'], honk: [131, 165], anim: ['shake', 110, 30],
     base: P('M-4 116Q22 106 48 116T100 116T152 116T204 116V136H-4Z', '#8ECBE6'),
     body: R(40, 52, 120, 30, 4, W) + [54, 70, 86, 102, 118, 134, 148].map(x => `<circle cx="${x}" cy="67" r="4.5" fill="${BL}"/>`).join('') + R(62, 36, 78, 18, 3, W) +
       P('M8 80H192L176 118H24Z', BL) + `<path d="M14 94H186" stroke="${W}" stroke-width="5"/>`,
-    tool: P('M88 38L84 10H106L102 38Z', RD) + P('M118 38L114 10H136L132 38Z', RD) + `<path d="M85 18H105M115 18H135" stroke="${K}" stroke-width="5"/><circle cx="94" cy="-2" r="7" fill="#fff" ${S0}/><circle cx="80" cy="-10" r="5" fill="#fff" ${S0}/>` },
-  { id: 'submarine', name: '潜水艇', parts: ['海水', '艇身', '潜望镜'], honk: [196, 165], anim: ['hoist', 120, 30],
-    base: P('M-4 56Q22 46 48 56T100 56T152 56T204 56V134H-4Z', '#8ECBE6') + `<circle cx="20" cy="70" r="5" fill="#fff" opacity=".8"/><circle cx="12" cy="88" r="3.5" fill="#fff" opacity=".8"/><path d="M160 134Q150 120 160 108Q170 96 160 86" stroke="${GN}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    tool: P('M88 38L84 10H106L102 38Z', RD) + P('M118 38L114 10H136L132 38Z', RD) + `<path d="M85 18H105M115 18H135" stroke="${K}" stroke-width="5"/><circle class="puff" cx="96" cy="0" r="7" fill="#fff" ${S0}/><circle class="puff b" cx="126" cy="0" r="7" fill="#fff" ${S0}/>` },
+  { id: 'submarine', name: '潜水艇', sea: 1, parts: ['海水', '艇身', '潜望镜'], honk: [196, 165], anim: ['hoist', 120, 30],
+    base: P('M-4 56Q22 46 48 56T100 56T152 56T204 56V134H-4Z', '#8ECBE6') + `<circle class="rise" cx="20" cy="96" r="5" fill="#fff" opacity=".8"/><circle class="rise b" cx="12" cy="104" r="3.5" fill="#fff" opacity=".8"/><path d="M160 134Q150 120 160 108Q170 96 160 86" stroke="${GN}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
     body: R(84, 40, 46, 24, 6, Y) + P('M32 76Q32 60 62 60H150Q188 60 190 86Q188 112 150 112H62Q32 112 32 96Z', Y) + P('M32 78L14 66V106L32 94Z', OR) + [96, 126, 156].map(x => `<circle cx="${x}" cy="86" r="8" fill="${GL}" ${S0}/>`).join(''),
     tool: beam('120,42 120,14 138,14', 5, GY) },
   { id: 'ambulance', name: '救护车', parts: ['车轮', '车身', '顶灯'], honk: [587, 440], anim: ['shake', 70, 30],
     base: R(16, 98, 168, 10, 5, K) + wheel(50, 112, 18) + wheel(150, 112, 18),
     body: P('M12 100V40Q12 34 18 34H124V100Z', W) + P('M120 100V56Q120 50 126 50H156Q162 50 166 56L186 80V100Z', W) + P('M132 58H156L172 78H132Z', GL) +
       `<path d="M13 86H185" stroke="${RD}" stroke-width="8"/><path d="M68 46V76M53 61H83" stroke="${RD}" stroke-width="10"/><circle cx="181" cy="86" r="4" fill="${Y}"/>`,
-    tool: R(52, 24, 32, 10, 5, BL) + `<path d="M48 18L42 12M68 14V6M88 18L94 12" stroke="${BL}" stroke-width="4" stroke-linecap="round"/>` },
+    tool: `<g class="blink">${R(52, 24, 32, 10, 5, BL)}</g><path class="blink b" d="M48 18L42 12M68 14V6M88 18L94 12" stroke="${BL}" stroke-width="4" stroke-linecap="round"/>` },
+  // 第三批
+  { id: 'lambo', name: '兰博基尼', parts: ['跑车轮', '车身', '剪刀门'], honk: [523, 659], anim: ['door', 122, 64],
+    base: R(34, 102, 132, 6, 3, K) + wheel(52, 112, 18) + wheel(152, 112, 18),
+    body: P('M6 80H28L26 85H8Z', LM2) + P('M6 102V92Q6 86 14 84L56 76Q78 64 102 60Q122 58 138 64L184 80Q196 84 196 94V102H172Q170 86 152 86Q134 86 132 102H72Q70 86 52 86Q34 86 32 102Z', LM) +
+      P('M70 75Q94 62 116 62Q130 62 140 68L152 73Z', GL) + P('M84 74L122 64L128 96H88Z', K) + R(94, 78, 13, 16, 4, '#5B6673') + P('M132 78L150 74L148 90H134Z', K) +
+      `<path d="M72 99H132" stroke="${LM2}" stroke-width="4"/>` + P('M178 84L194 91H180Z', W) + R(6, 88, 10, 5, 2, RD),
+    tool: P('M82 74L122 63L128 96H86Z', LM) + P('M90 73L119 65L121 74H92Z', GL) + `<path d="M100 82H110" ${S0}/>` },
+  { id: 'pickup', name: '皮卡车', parts: ['大轮子', '车头和货斗', '货物'], honk: [220, 262], anim: ['hop', 50, 90],
+    base: R(16, 96, 172, 10, 5, K) + wheel(46, 112, 19) + wheel(154, 112, 19),
+    body: P('M8 62H94V98H14Q8 98 8 92Z', PK) + `<path d="M10 72H92" stroke="${PK2}" stroke-width="5"/>` + R(5, 68, 7, 12, 2, RD) + P('M92 98V52Q92 46 98 46H132Q140 46 145 52L158 70H180Q192 72 192 84V98Z', PK) + P('M100 54H130L142 70H100Z', GL) + `<path d="M120 54V70M100 78H110" ${S0}/>` + R(184, 84, 8, 10, 2, K) + `<circle cx="184" cy="77" r="4" fill="${W}" ${S0}/>`,
+    tool: R(20, 36, 30, 26, 3, '#C9955C') + R(54, 44, 26, 18, 3, '#C9955C') + `<path d="M35 37V61M21 48H49M67 45V61" stroke="#8E6538" stroke-width="3"/>` },
 ];
 const HUES = [0, 150, 270, 60, 210, 320];
 /* ---------- 改装件 ---------- */
@@ -118,6 +129,7 @@ const FITS = {
   drone: { st: [120, 86], li: [100, 62], fl: [128, 62], c: [OR] }, sailboat: { st: [64, 106], fl: [32, 92], c: [RD] },
   speedboat: { st: [160, 104], li: [82, 72], fl: [44, 84], c: [Y] }, ship: { st: [160, 104], li: [150, 52], fl: [184, 80], c: [BL] },
   submarine: { st: [60, 88], li: [100, 40], fl: [176, 70], c: [Y] }, ambulance: { st: [104, 56], fl: [20, 34], c: [RD] },
+  lambo: { st: [22, 94], li: [104, 62], fl: [10, 84], c: [LM, LM2] }, pickup: { st: [58, 84], li: [114, 46], fl: [14, 62], c: [PK, PK2] },
 };
 const PAINTS = { red: ['红色新漆', RD, '#B93E2B'], blue: ['蓝色新漆', BL, '#2C6C9F'], green: ['绿色新漆', GN, '#37805B'], yellow: ['黄色新漆', Y, DK], purple: ['紫色新漆', '#9A7FD1', '#785DB0'], pink: ['粉色新漆', '#F08FB0', '#D06C90'], teal: ['青色新漆', '#3DB8B0', '#2A918A'] };
 const HUBS = { gold: ['金色轮毂', Y], red: ['红色轮毂', RD], blue: ['蓝色轮毂', '#7CC0EA'] };
@@ -133,7 +145,7 @@ const STICKERS = {
 const FLAGS = { red: ['小红旗', `fill="${RD}"`, ''], star: ['星星旗', `fill="${BL}"`, `<g transform="translate(-11 -25) scale(.55)">${st5(9, Y)}</g>`], check: ['赛车旗', 'fill="#fff"', `<path d="M-22 -32H-15V-25H-22ZM-8 -32H-1V-25H-8ZM-15 -25H-8V-18H-15Z" fill="${K}"/>`], rainbow: ['彩虹旗', `fill="${Y}"`, `<path d="M-21 -30H-1" stroke="${RD}" stroke-width="4.5"/><path d="M-21 -20H-1" stroke="${BL}" stroke-width="4.5"/>`] };
 const LIGHTS = { siren: ['红蓝警灯', [RD, BL]], amber: ['黄色警示灯', [Y, OR]] };
 const MODS = { paint: PAINTS, wheel: { big: ['大大的轮胎'], ...HUBS }, light: LIGHTS, flag: FLAGS, sticker: STICKERS };
-let FIT = {}; // 车的序号 -> 已装的改装件，由服务端给
+let FIT = {}, VN = 0; // 车的序号 -> 已装的改装件，由服务端给
 const raw = i => VEHICLES[i].base + VEHICLES[i].body + VEHICLES[i].tool;
 // 这台车能装、而且和现在不一样的改装件：随机 n 个不同的位置，每个位置 1 件
 function offers(i, n = 3) {
@@ -158,6 +170,7 @@ function drawVehicle(i, { have = 3, cycle = 0, cls = '', fit = have === 3 && FIT
   const g = (n, part, extra = '') => `<g class="part ${part} ${have > n ? '' : 'ghost'}" ${extra}>${dress(v[part])}</g>`;
   const [a, x, y] = v.anim;
   const hue = paint ? 0 : HUES[cycle % HUES.length];
-  return `<svg class="vehicle ${v.air ? 'air' : 'ground'} a-${a} ${fit.wheel === 'big' ? 'bigw' : ''} ${cls}" viewBox="0 0 200 140" aria-label="${v.name}" ${hue ? `style="filter:hue-rotate(${hue}deg)"` : ''}>` +
-    g(0, 'base') + g(1, 'body') + g(2, 'tool', `style="transform-origin:${x}px ${y}px"`) + extras(fit, f) + '</svg>';
+  const id = 'vc' + ++VN;
+  return `<svg class="vehicle ${v.air ? 'air' : 'ground'} ${v.sea ? 'sea' : ''} v-${v.id} a-${a} ${fit.wheel === 'big' ? 'bigw' : ''} ${cls}" viewBox="0 0 200 140" aria-label="${v.name}" ${hue ? `style="filter:hue-rotate(${hue}deg)"` : ''}>` +
+    (g(0, 'base') + g(1, 'body') + g(2, 'tool', `style="transform-origin:${x}px ${y}px"`)).replaceAll('@@', id) + extras(fit, f) + '</svg>';
 }

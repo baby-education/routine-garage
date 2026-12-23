@@ -158,7 +158,9 @@ def view(state):
         if x["how"] == "build" and x["date"] == days[-1]:
             last = {"i": x["car"], "cycle": sum(1 for y in state["garage"][:k] if y["car"] == x["car"])}
     fit = {}
-    for m in state["mods"]:  # 同一个位置后装的换掉先装的
+    for m in state["mods"]:  # 同一个位置后装的换掉先装的；装饰不算车的改装件
+        if m["slot"] == "decor":
+            continue
         fit.setdefault(str(m["car"]), {})[m["slot"]] = m["item"]
     return {
         "settings": state["settings"], "tasks": state["tasks"],
@@ -167,6 +169,7 @@ def view(state):
         "carToday": car_on(state, days[-1]), "lastBuild": last, "tickets": tickets(state),
         "owned": {str(i): n - 1 for i, n in enumerate(c) if n}, "giftable": [i for i, n in enumerate(c) if n == r],
         "next": {"i": nx, "cycle": r, "have": count(state, "part") % 3}, "cars": len(state["garage"]), "free": free_mods(state), "fit": fit,
+        "decor": [m["item"] for m in state["mods"] if m["slot"] == "decor"],
         "days": [{"date": d, "items": [{k: e[k] for k in ("id", "name", "period", "time", "reward", "got")}
                                        for e in by_day.get(d, [])]} for d in days],
         "parts": count(state, "part"),
@@ -246,6 +249,21 @@ def do_mod(state, body):
     if free_mods(state) < 1:
         raise ValueError("改装机会已经用完了")
     state["mods"].append({"id": mid, "car": car, "slot": slot, "item": item, "date": date.today().isoformat()})
+    return {}
+
+
+def do_decor(state, body):
+    """用一次改装机会给停车场、飞机场或水面装一件装饰。每件只装一次。"""
+    mid, item = body.get("id"), body.get("item")
+    if not isinstance(mid, str) or not 4 <= len(mid) <= 64 or not isinstance(item, str) or not re.fullmatch(r"[a-z]{1,12}", item):
+        raise ValueError("bad request")
+    if any(m["id"] == mid for m in state["mods"]):
+        return {}
+    if any(m["slot"] == "decor" and m["item"] == item for m in state["mods"]):
+        raise ValueError("这件装饰已经装好了")
+    if free_mods(state) < 1:
+        raise ValueError("改装机会已经用完了")
+    state["mods"].append({"id": mid, "car": -1, "slot": "decor", "item": item, "date": date.today().isoformat()})
     return {}
 
 
@@ -331,7 +349,7 @@ def do_gift(state, body):
     return {}
 
 
-ROUTES = {"/api/done": do_done, "/api/undo": do_undo, "/api/mod": do_mod, "/api/gift": do_gift, "/api/settings": do_settings, "/api/task": do_task,
+ROUTES = {"/api/done": do_done, "/api/undo": do_undo, "/api/mod": do_mod, "/api/decor": do_decor, "/api/gift": do_gift, "/api/settings": do_settings, "/api/task": do_task,
           "/api/task-delete": do_task_delete, "/api/task-move": do_task_move}
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype):

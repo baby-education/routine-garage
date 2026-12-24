@@ -44,8 +44,7 @@ async function finish(task, per) {
 }
 const slotDone = (slot, per) => slot.some(id => S.done[per].includes(id));
 // 熄灯以后不再改装，留到第二天
-const asleep = () => S.tasks.some(t => t.scene === 'sleep' && S.done.pm.includes(t.id));
-const canMod = () => S.free > 0 && S.cars > 0 && !asleep();
+const canMod = () => S.free > 0 && S.cars > 0;
 const taskOf = id => S.tasks.find(t => t.id === id);
 const periodNow = () => new Date(Date.now() + (S.utc ?? 9) * 36e5).getUTCHours() < S.settings.split ? 'am' : 'pm';
 function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3500) }
@@ -485,7 +484,7 @@ function reward(task, r) {
   const J = SCENES[task.scene], c = got ? { i: r.car, cycle: r.cycle, have: r.have - 1 } : mod && S.lastBuild ? { ...S.lastBuild, have: 3 } : S.next, v = VEHICLES[c.i], have = got ? r.have : c.have, full = have === 3;
   const text = !got ? '加班也很棒，工程队谢谢你' : full ? `${v.name}造好啦，${ZONES[zoneOf(c.i)].into}！` : `装上了${v.name}的${v.parts[c.have]}`;
   if (task.scene === 'sleep') { // 睡觉前不放烟花：暗画面，十几秒后全黑，点一下回首页
-    app.innerHTML = `<div class="screen prize dusk"><h1>${J.praise}</h1><div class="show">${drawVehicle(c.i, { have, cycle: c.cycle, cls: 'still' })}</div><p>${mod ? '明天早上可以改装一次' : got ? text : '车子都睡着了'}</p></div>`;
+    app.innerHTML = `<div class="screen prize dusk"><h1>${J.praise}</h1><div class="show">${drawVehicle(c.i, { have, cycle: c.cycle, cls: 'still' })}</div><p>${mod ? '得到一次改装机会' : got ? text : '车子都睡着了'}</p></div>`;
     [392, 330, 262].forEach((f, n) => note(f, { d: 1.4, v: .12, at: n * .5 })); say(J.praise + '，做个好梦');
     const t = setTimeout(() => $('.dusk')?.classList.add('out'), 12000);
     leave = () => clearTimeout(t); $('.dusk').onclick = () => go(home);

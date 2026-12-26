@@ -33,6 +33,9 @@ def period_of(state, when):
     return "am" if when.hour < state["settings"]["split"] else "pm"
 
 
+RETIRED = {"gate", "terminal"}
+
+
 def load():
     state, existed = {"settings": {}, "log": []}, False
     try:
@@ -77,6 +80,8 @@ def load():
             t["gift"] = t["id"] == "bath"
     for t in state["tasks"]:
         t.setdefault("gift", False)
+    # 道闸和航站楼后来变成停车楼、飞机场自带的了：已经装过的拆掉，改装机会退回去
+    state["mods"] = [m for m in state["mods"] if not (m["slot"] == "decor" and m["item"] in RETIRED)]
     for k, (default, _, _) in NUMS.items():
         s.setdefault(k, default)
     s.setdefault("name", "小队长")
